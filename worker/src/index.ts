@@ -1,5 +1,5 @@
 import { processTelegramUpdate } from "./bot";
-import { cleanupFinishedMakeups } from "./cleanup";
+import { runScheduledCleanupIfDue } from "./cleanup";
 import type { TelegramUpdate } from "./types";
 
 const CRON_MIDNIGHT_BUFFER_MS = 5 * 60 * 1000;
@@ -76,10 +76,10 @@ export default {
     ctx: ExecutionContext
   ): Promise<void> {
     ctx.waitUntil(
-      cleanupFinishedMakeups(env, Date.now() + CRON_MIDNIGHT_BUFFER_MS).catch((error) => {
+      runScheduledCleanupIfDue(env, Date.now() + CRON_MIDNIGHT_BUFFER_MS).catch((error) => {
         console.error(
           JSON.stringify({
-            message: "Scheduled weekly cleanup failed",
+            message: "Scheduled 3-day cleanup failed",
             cron: controller.cron,
             error: error instanceof Error ? error.message : String(error)
           })

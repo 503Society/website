@@ -1,5 +1,5 @@
 import { getSiteData, updateSiteData } from "./github";
-import { getOffsetTehranJalali, pruneFinishedMakeups } from "./jalali";
+import { getOffsetTehranJalali, isScheduledCleanupDay, pruneFinishedMakeups } from "./jalali";
 
 export interface CleanupResult {
   removedCount: number;
@@ -46,7 +46,7 @@ export async function cleanupFinishedMakeups(
       remainingCount = result.kept.length;
       siteData.makeups = result.kept;
     },
-    `bot: weekly cleanup ${preCheck.removed.length} finished makeup classes (${today.normalized})`
+    `bot: 3-day cleanup ${preCheck.removed.length} finished makeup classes (${today.normalized})`
   );
 
   console.log(
@@ -64,4 +64,25 @@ export async function cleanupFinishedMakeups(
     remainingCount,
     todayNormalized: today.normalized
   };
+}
+
+/**
+ * Executes automatic cleanup only when today falls on the 3-day schedule.
+ */
+export async function runScheduledCleanupIfDue(
+  env: Env,
+  referenceNowMs = Date.now()
+): Promise<CleanupResult | { skipped: true; todayNormalized: string }> {
+  const today = getOffsetTehranJalali(0, referenceNowMs);
+  if (!isScheduledCleanupDay(today.jdn)) {
+    console.log(
+      JSON.stringify({
+        message: "Scheduled cleanup skipped; not a 3-day cleanup day",
+        today: today.normalized
+      })
+    );
+    return { skipped: true, todayNormalized: today.normalized };
+  }
+
+  return cleanupFinishedMakeups(env, referenceNowMs);
 }

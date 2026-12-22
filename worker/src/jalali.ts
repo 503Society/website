@@ -350,6 +350,19 @@ export function compareAnnouncements(
   return String(a.text || a.title || "").localeCompare(String(b.text || b.title || ""), "fa");
 }
 
+export const CLEANUP_INTERVAL_DAYS = 3;
+export const CLEANUP_ANCHOR_JDN = j2d(1405, 10, 3);
+
+/**
+ * Returns true once every `CLEANUP_INTERVAL_DAYS` (3 consecutive solar days)
+ * starting from `CLEANUP_ANCHOR_JDN`, avoiding month-end calendar drift.
+ */
+export function isScheduledCleanupDay(jdn: number): boolean {
+  const delta = jdn - CLEANUP_ANCHOR_JDN;
+  const mod = ((delta % CLEANUP_INTERVAL_DAYS) + CLEANUP_INTERVAL_DAYS) % CLEANUP_INTERVAL_DAYS;
+  return mod === 0;
+}
+
 export function pruneFinishedMakeups<T extends { date?: string }>(
   items: T[],
   referenceJdn = getOffsetTehranJalali(0).jdn
