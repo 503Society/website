@@ -1,0 +1,349 @@
+{
+  "updatedAt": "2026-12-22T15:55:32.316Z",
+  "notes": [
+    {
+      "id": "n_052681267f88",
+      "course": "ریاضیات پایه",
+      "title": "جزوه 3",
+      "url": "./uploads/1797442950562-3.pdf",
+      "filePath": "uploads/1797442950562-3.pdf",
+      "fileName": "3.pdf",
+      "fileSize": 528327,
+      "kind": "file",
+      "createdAt": "2026-12-16T17:42:31.803Z"
+    },
+    {
+      "id": "n_846938ba0490",
+      "course": "ریاضیات پایه",
+      "title": "جزوه 2",
+      "url": "./uploads/1797442915136-2.pdf",
+      "filePath": "uploads/1797442915136-2.pdf",
+      "fileName": "2.pdf",
+      "fileSize": 1289275,
+      "kind": "file",
+      "createdAt": "2026-12-16T17:41:56.719Z"
+    },
+    {
+      "id": "n_da21480e6116",
+      "course": "ریاضیات پایه",
+      "title": "جزوه 1",
+      "url": "./uploads/1797442427456-1.pdf",
+      "filePath": "uploads/1797442427456-1.pdf",
+      "fileName": "1.pdf",
+      "fileSize": 548829,
+      "kind": "file",
+      "createdAt": "2026-12-16T17:33:48.526Z"
+    },
+    {
+      "id": "n_122ac005716e",
+      "course": "فیزیک مکانیک",
+      "title": "جزوه‌ی دست نویس شماره‌ی 1",
+      "url": "./uploads/1797397959036-handout.pdf",
+      "filePath": "uploads/1797397959036-handout.pdf",
+      "fileName": "handout.pdf",
+      "fileSize": 4268711,
+      "kind": "file",
+      "description": "ممنون از @Sety_Amiry بابت جزوه 333>",
+      "createdAt": "2026-12-16T05:12:42.425Z"
+    },
+    {
+      "id": "n_d58ab935431d",
+      "course": "فیزیک 1",
+      "title": "فیزیک هالیدی 1، چاپ دهم",
+      "url": "./uploads/1797284226323-4_5861559164131608870.pdf",
+      "filePath": "uploads/1797284226323-4_5861559164131608870.pdf",
+      "fileName": "4_5861559164131608870.pdf",
+      "fileSize": 21597902,
+      "kind": "file",
+      "createdAt": "2026-12-14T21:37:12.057Z"
+    },
+    {
+      "id": "n_d457cc6773f5",
+      "course": "زبان",
+      "title": "reading skills 1",
+      "url": "./uploads/1797282171774-EnglishSkillsRealReading1.pdf",
+      "kind": "file",
+      "filePath": "uploads/1797282171774-EnglishSkillsRealReading1.pdf",
+      "fileName": "EnglishSkillsRealReading1.pdf",
+      "fileSize": 10672860,
+      "createdAt": "2026-12-14T21:02:58.162Z"
+    },
+    {
+      "id": "n_596027db406f",
+      "course": "ریاضی عمومی",
+      "title": "پی‌دی‌اف شماره‌ی یک",
+      "url": "./uploads/1797282052489-__1_1.pdf",
+      "kind": "file",
+      "filePath": "uploads/1797282052489-__1_1.pdf",
+      "fileName": "__1_1.pdf",
+      "fileSize": 13338392,
+      "createdAt": "2026-12-14T21:00:59.203Z"
+    },
+    {
+      "id": "n_ec252fe93161",
+      "course": "فارسی",
+      "title": "سخن شیرین پارسی",
+      "url": "./uploads/1797281827521-1_32154631027.pdf",
+      "kind": "file",
+      "filePath": "uploads/1797281827521-1_32154631027.pdf",
+      "fileName": "1_32154631027.pdf",
+      "fileSize": 4996047,
+      "createdAt": "2026-12-14T20:57:10.247Z"
+    },
+    {
+      "id": "n_7b2ac1351a25",
+      "course": "دانش خانواده و جمعیت",
+      "title": "جزوه پولی",
+      "date": "1405/09/23",
+      "weekday": "دوشنبه",
+      "url": "./uploads/1797254203598-___.pdf",
+      "kind": "file",
+      "filePath": "uploads/1797254203598-___.pdf",
+      "fileName": "___.pdf",
+      "fileSize": 15620274,
+      "description": "حتما بخرید!!!\nشماره دانشجویی ثبت میشه!!!\n09053726343 (مولایی)",
+      "createdAt": "2026-12-14T13:16:48.905Z"
+    }
+  ],
+  "classes": [
+    {
+      "id": "c_de7ab30e13a9",
+      "course": "فیزیک 1",
+      "title": "کلاس هفتگی",
+      "weekday": "یکشنبه",
+      "startTime": "08:00",
+      "endTime": "11:00",
+      "instructor": "انیسه مبارک آبادی",
+      "createdAt": "2026-12-16T07:37:23.177Z"
+    },
+    {
+      "id": "c_4b8efea38c0a",
+      "course": "فیزیک مکانیک",
+      "title": "کلاس هفتگی",
+      "weekday": "یکشنبه",
+      "startTime": "13:00",
+      "endTime": "14:00",
+      "instructor": "حسین بابایی",
+      "createdAt": "2026-12-16T07:37:53.808Z"
+    },
+    {
+      "id": "c_7f4f20371853",
+      "course": "دانش خانواده و جمعیت",
+      "title": "کلاس هفتگی",
+      "weekday": "دوشنبه",
+      "startTime": "09:30",
+      "endTime": "11:00",
+      "instructor": "حبیب اله صابری نسب",
+      "createdAt": "2026-12-16T07:38:13.898Z"
+    },
+    {
+      "id": "c_309187386d89",
+      "course": "ریاضیات پایه",
+      "title": "کلاس هفتگی",
+      "weekday": "سه‌شنبه",
+      "startTime": "09:30",
+      "endTime": "11:00",
+      "instructor": "رضا جعفری نیا",
+      "createdAt": "2026-12-16T07:38:46.479Z"
+    },
+    {
+      "id": "c_28bbfc5382d0",
+      "course": "ریاضی عمومی",
+      "title": "کلاس هفتگی",
+      "weekday": "سه‌شنبه",
+      "startTime": "13:00",
+      "endTime": "16:00",
+      "instructor": "علی هداوند",
+      "createdAt": "2026-12-16T07:39:10.791Z"
+    },
+    {
+      "id": "c_246e9c5d3039",
+      "course": "فارسی",
+      "title": "کلاس هفتگی",
+      "weekday": "چهارشنبه",
+      "startTime": "10:15",
+      "endTime": "12:30",
+      "instructor": "علی اسکندری",
+      "createdAt": "2026-12-16T07:39:34.791Z"
+    },
+    {
+      "id": "c_edd7384d1ffe",
+      "course": "زبان انگلیسی پیش دانشگاهی",
+      "title": "کلاس هفتگی",
+      "weekday": "پنجشنبه",
+      "startTime": "11:00",
+      "endTime": "12:30",
+      "instructor": "سارا عباسی",
+      "createdAt": "2026-12-16T07:40:12.581Z"
+    }
+  ],
+  "makeups": [
+    {
+      "id": "m_1103727b9d7c",
+      "course": "دانش خانواده و جمعیت",
+      "title": "کلاس جبرانی",
+      "date": "1405/09/23",
+      "weekday": "دوشنبه",
+      "startTime": "19:00",
+      "endTime": "20:00",
+      "location": "https://vadana48.ec.iau.ir/4051/course/view.php?id=3004",
+      "instructor": "حبیب اله صابری نسب",
+      "createdAt": "2026-12-14T13:05:09.869Z"
+    },
+    {
+      "id": "m_bdd4634557e9",
+      "course": "دانش خانواده و جمعیت",
+      "title": "کلاس جبرانی",
+      "date": "1405/09/24",
+      "weekday": "سه‌شنبه",
+      "startTime": "17:00",
+      "endTime": "18:00",
+      "location": "https://vadana48.ec.iau.ir/4051/course/view.php?id=3004",
+      "instructor": "حبیب اله صابری نسب",
+      "createdAt": "2026-12-14T13:09:04.043Z"
+    },
+    {
+      "id": "m_abb573264eb6",
+      "course": "فارسی",
+      "title": "کلاس جبرانی",
+      "date": "1405/09/24",
+      "weekday": "سه‌شنبه",
+      "startTime": "18:00",
+      "endTime": "22:00",
+      "instructor": "علی اسکندری",
+      "createdAt": "2026-12-14T16:23:35.315Z"
+    },
+    {
+      "id": "m_8539d64703d8",
+      "course": "فارسی",
+      "title": "کلاس جبرانی",
+      "date": "1405/09/25",
+      "weekday": "چهارشنبه",
+      "startTime": "16:00",
+      "endTime": "20:30",
+      "location": "وادانا",
+      "instructor": "علی اسکندری",
+      "createdAt": "2026-12-16T07:57:17.360Z"
+    },
+    {
+      "id": "m_d05233ee6168",
+      "course": "دانش خانواده و جمعیت",
+      "title": "کلاس جبرانی",
+      "date": "1405/09/25",
+      "weekday": "چهارشنبه",
+      "startTime": "20:00",
+      "endTime": "21:00",
+      "location": "https://vadana48.ec.iau.ir/4051/course/view.php?id=3004",
+      "instructor": "حبیب اله صابری نسب",
+      "createdAt": "2026-12-14T13:10:20.048Z"
+    },
+    {
+      "id": "m_498af8a65c74",
+      "course": "دانش خانواده و جمعیت",
+      "title": "کلاس جبرانی",
+      "date": "1405/09/26",
+      "weekday": "پنجشنبه",
+      "startTime": "20:00",
+      "endTime": "21:00",
+      "location": "https://vadana48.ec.iau.ir/4051/course/view.php?id=3004",
+      "instructor": "حبیب اله صابری نسب",
+      "createdAt": "2026-12-14T13:11:56.718Z"
+    },
+    {
+      "id": "m_5cb6eb32b641",
+      "course": "ریاضی عمومی",
+      "title": "جبرانی ریاضی ۱",
+      "date": "1405/09/28",
+      "weekday": "شنبه",
+      "startTime": "15:00",
+      "endTime": "18:00",
+      "createdAt": "2026-12-15T20:02:09.911Z"
+    },
+    {
+      "id": "m_35201d62f0d9",
+      "course": "فیزیک 1",
+      "title": "کلاس جبرانی",
+      "date": "1405/09/28",
+      "weekday": "شنبه",
+      "startTime": "19:30",
+      "endTime": "22:30",
+      "location": "https://vadana48.ec.iau.ir/4051/local/adobevc/join.php?courseid=1238",
+      "instructor": "انیسه مبارک آبادی",
+      "createdAt": "2026-12-19T12:06:59.081Z"
+    },
+    {
+      "id": "m_9b02bbadde91",
+      "course": "فارسی",
+      "title": "اسکندری، یلدا ادیشن",
+      "date": "1405/10/01",
+      "weekday": "سه‌شنبه",
+      "startTime": "17:00",
+      "endTime": "20:30",
+      "location": "وادانا",
+      "instructor": "علی اسکندری",
+      "createdAt": "2026-12-21T09:29:54.126Z"
+    },
+    {
+      "id": "m_1e7ffe573a80",
+      "course": "دانش خانواده و جمعیت",
+      "title": "کلاس جبرانی",
+      "date": "1405/10/03",
+      "weekday": "پنجشنبه",
+      "startTime": "19:00",
+      "endTime": "20:00",
+      "location": "https://vadana48.ec.iau.ir/4051/course/view.php?id=3004",
+      "instructor": "حبیب اله صابری نسب",
+      "createdAt": "2026-12-22T13:27:08.890Z"
+    },
+    {
+      "id": "m_417dcc94d8be",
+      "course": "دانش خانواده و جمعیت",
+      "title": "کلاس جبرانی",
+      "date": "1405/10/05",
+      "weekday": "شنبه",
+      "startTime": "19:00",
+      "endTime": "20:00",
+      "location": "https://vadana48.ec.iau.ir/4051/course/view.php?id=3004",
+      "instructor": "حبیب اله صابری نسب",
+      "createdAt": "2026-12-22T13:27:08.890Z"
+    },
+    {
+      "id": "m_e5edb21f2081",
+      "course": "دانش خانواده و جمعیت",
+      "title": "کلاس جبرانی",
+      "date": "1405/10/06",
+      "weekday": "یکشنبه",
+      "startTime": "19:00",
+      "endTime": "20:00",
+      "location": "https://vadana48.ec.iau.ir/4051/course/view.php?id=3004",
+      "instructor": "حبیب اله صابری نسب",
+      "createdAt": "2026-12-22T13:27:08.890Z"
+    },
+    {
+      "id": "m_fc57bcbe1333",
+      "course": "ریاضی عمومی",
+      "title": "کلاس جبرانی",
+      "date": "1405/10/10",
+      "weekday": "پنجشنبه",
+      "startTime": "15:00",
+      "endTime": "18:00",
+      "instructor": "علی هداوند",
+      "createdAt": "2026-12-22T11:50:52.452Z"
+    }
+  ],
+  "announcements": [
+    {
+      "id": "a_ce287936192a",
+      "text": "برای نمره گرفتن تو کلاس اسکندری\n-دو تا روخوانی، انتخاب متن با خودمون، یکی حتما از داخل کتاب، یکی میتونه داخل یا خارج کتاب باشه\n-یه تحقیق (خودش میگه اسمشو نذاریم تحقیق) (نقد یا خلاصه ی داستان، یا یک شعر [پیشنهادی: میتونید بگید چرا خوشتون اومد])\nایمیل اسکندری:\neskandari83@gmail.com",
+      "pinned": true,
+      "pinnedAt": "2026-12-22T15:03:35.738Z",
+      "createdAt": "2026-12-22T15:03:35.738Z"
+    },
+    {
+      "id": "a_2c98996fa082",
+      "text": "با اسکندری حرف زدن، گفته 10نمره میشه رو خوانی از پی اف سخن شیرین پارسی، 10نمره دیگه هم گفتن معنی لغات یا تحقیق یه صحفه ای باشه، یا نمونه سوال بده",
+      "pinned": false,
+      "createdAt": "2026-12-21T15:36:49.176Z"
+    }
+  ]
+}

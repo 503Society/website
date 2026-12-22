@@ -1,0 +1,41 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "university-portal-bot",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-14",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
+  "kv_namespaces": [
+    {
+      "binding": "BOT_STATE_KV",
+      "id": "278a536ab305476eb163e6035fe27d42"
+    }
+  ],
+  "triggers": {
+    "crons": ["30 20 * * 5"]
+  },
+  "vars": {
+    "GITHUB_OWNER": "503Society",
+    "GITHUB_REPO": "website",
+    "GITHUB_BRANCH": "main"
+  },
+  "secrets": {
+    "required": [
+      "TELEGRAM_BOT_TOKEN",
+      "TELEGRAM_WEBHOOK_SECRET",
+      "ADMIN_USER_IDS",
+      "GITHUB_TOKEN"
+    ]
+  }
+  // Secrets configured via Cloudflare / `npx wrangler secret put <NAME>`
+}
