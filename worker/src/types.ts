@@ -50,7 +50,7 @@ export interface SiteData {
   announcements: AnnouncementItem[];
 }
 
-export type FlowType = "note" | "class" | "makeup" | "announcement";
+export type FlowType = "note" | "class" | "makeup" | "announcement" | "admin";
 
 export type WizardStep =
   | "course"
@@ -63,7 +63,8 @@ export type WizardStep =
   | "description"
   | "attachment"
   | "announcement_text"
-  | "announcement_pin";
+  | "announcement_pin"
+  | "admin_id";
 
 export interface WizardState {
   flow: FlowType;
@@ -135,6 +136,7 @@ export interface TelegramMedia {
 export interface TelegramMessage {
   message_id: number;
   from?: TelegramUser;
+  forward_from?: TelegramUser;
   chat: {
     id: number;
     type: string;

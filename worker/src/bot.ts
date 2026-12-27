@@ -1,3 +1,12 @@
+import {
+  addAdminUser,
+  getAdminList,
+  getHeadAdminIds,
+  isAdminUser,
+  isHeadAdminUser,
+  normalizeTelegramUserId,
+  removeAdminUser
+} from "./admins";
 import { cleanupFinishedMakeups } from "./cleanup";
 import {
   commitSiteChanges,
@@ -73,16 +82,14 @@ function previewAnnouncementText(text: string, maxLen = 40): string {
   return oneLine.length > maxLen ? `${oneLine.slice(0, maxLen - 1)}…` : oneLine;
 }
 
-function isAdminUser(env: Env, userId?: number): boolean {
-  if (!userId) return false;
-  const allowed = (env.ADMIN_USER_IDS || "")
-    .split(/[\s,;]+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-  return allowed.includes(String(userId));
-}
+function mainMenuMarkup(isHeadAdmin = false): InlineKeyboardMarkup {
+  const bottomRow: InlineKeyboardButton[] = isHeadAdmin
+    ? [
+        { text: "👥 مدیریت ادمین‌ها", callback_data: "admin_menu" },
+        { text: "❓ راهنما", callback_data: "help" }
+      ]
+    : [{ text: "❓ راهنما", callback_data: "help" }];
 
-function mainMenuMarkup(): InlineKeyboardMarkup {
   return {
     inline_keyboard: [
       [
@@ -101,7 +108,7 @@ function mainMenuMarkup(): InlineKeyboardMarkup {
         { text: "🗑 حذف مورد", callback_data: "del_menu" },
         { text: "📋 مشاهده لیست", callback_data: "list:all" }
       ],
-      [{ text: "❓ راهنما", callback_data: "help" }]
+      bottomRow
     ]
   };
 }
@@ -209,8 +216,8 @@ function collectSuggestions(
   return Array.from(seen);
 }
 
-function formatHelpText(): string {
-  return [
+function formatHelpText(isHeadAdmin = false): string {
+  const lines = [
     "📖 راهنمای ربات مدیریت سایت دانشگاه",
     "",
     "1️⃣ اعلانات و پین کردن:",
@@ -243,7 +250,19 @@ function formatHelpText(): string {
     "/list — مشاهده لیست موارد",
     "/del <شناسه> — حذف با شناسه",
     "/cancel — لغو مرحله فعلی"
-  ].join("\n");
+  ];
+
+  if (isHeadAdmin) {
+    lines.push(
+      "",
+      "7️⃣ مدیریت ادمین‌ها (مخصوص سر ادمین):",
+      "/admins — باز کردن پنل مدیریت ادمین‌ها",
+      "/add_admin <شناسه عددی> — افزودن ادمین جدید",
+      "/del_admin <شناسه عددی> — حذف ادمین"
+    );
+  }
+
+  return lines.join("\n");
 }
 
 function formatBatchSummary(batch: BatchSession): string {
@@ -569,6 +588,20 @@ async function promptForStep(
       );
       return;
     }
+
+    case "admin_id": {
+      await saveState(env, userId, state);
+      await sendMessage(
+        token,
+        chatId,
+        [
+          "👤 افزودن ادمین جدید:",
+          "شناسه عددی تلگرام کاربر را ارسال کنید (مثلاً 123456789) یا یکی از پیام‌های او را به این چت فوروارد کنید."
+        ].join("\n"),
+        cancelMarkup(false)
+      );
+      return;
+    }
   }
 }
 
@@ -747,7 +780,7 @@ async function enqueueOrCommitEntries(
     ]
       .filter(Boolean)
       .join("\n"),
-    mainMenuMarkup()
+    mainMenuMarkup(isHeadAdminUser(env, userId))
   );
 }
 
@@ -1031,6 +1064,47 @@ async function handleWizardText(
 
   if (state.step === "attachment") {
     await handleAttachmentMessage(env, chatId, userId, state, message);
+    return;
+  }
+
+  if (state.step === "admin_id") {
+    if (!isHeadAdminUser(env, userId)) {
+      await clearState(env, userId);
+      await sendMessage(
+        token,
+        chatId,
+        "⛔ این بخش فقط برای سر ادمین فعال است.",
+        mainMenuMarkup(false)
+      );
+      return;
+    }
+    const rawCandidate =
+      message.forward_from?.id !== undefined ? String(message.forward_from.id) : text;
+    if (!rawCandidate) {
+      await sendMessage(
+        token,
+        chatId,
+        "❌ شناسه کاربر قابل تشخیص نیست (ممکن است حریم خصوصی فوروارد کاربر بسته باشد). لطفاً شناسه عددی تلگرام او را به‌صورت متن ارسال کنید.",
+        cancelMarkup(false)
+      );
+      return;
+    }
+    const res = await addAdminUser(env, rawCandidate);
+    if (res.status === "invalid") {
+      await sendMessage(
+        token,
+        chatId,
+        "❌ شناسه عددی نامعتبر است. یک عدد صحیح مثبت ارسال کنید (مثلاً 123456789) یا پیام کاربر را فوروارد کنید.",
+        cancelMarkup(false)
+      );
+      return;
+    }
+    await clearState(env, userId);
+    const notice =
+      res.status === "exists"
+        ? `ℹ️ کاربر ${res.id} از قبل در لیست ادمین‌ها حضور دارد.`
+        : `✅ کاربر ${res.id} با موفقیت به لیست ادمین‌ها اضافه شد.`;
+    await renderAdminManagementMenu(env, chatId, undefined, notice);
     return;
   }
 
@@ -1748,7 +1822,12 @@ async function handleQuickCommand(
     }
     const res = await toggleAnnouncementPin(env, targetId);
     if (!res.found) {
-      await sendMessage(token, chatId, "❌ اعلانی با این شناسه پیدا نشد.", mainMenuMarkup());
+      await sendMessage(
+        token,
+        chatId,
+        "❌ اعلانی با این شناسه پیدا نشد.",
+        mainMenuMarkup(isHeadAdminUser(env, userId))
+      );
       return true;
     }
     await sendMessage(
@@ -1757,7 +1836,7 @@ async function handleQuickCommand(
       res.pinned
         ? `📌 اعلان پین شد:\n${res.preview}\n\n⏳ تغییرات تا ۶۰ ثانیه روی سایت اعمال می‌شود.`
         : `📄 پین اعلان برداشته شد:\n${res.preview}\n\n⏳ تغییرات تا ۶۰ ثانیه روی سایت اعمال می‌شود.`,
-      mainMenuMarkup()
+      mainMenuMarkup(isHeadAdminUser(env, userId))
     );
     return true;
   }
@@ -1773,12 +1852,133 @@ async function handleQuickCommand(
       token,
       chatId,
       res.deleted ? `✅ حذف شد:\n${res.summary}` : "❌ موردی با این شناسه پیدا نشد.",
-      mainMenuMarkup()
+      mainMenuMarkup(isHeadAdminUser(env, userId))
     );
     return true;
   }
 
+  if (text === "/admins" || text === "/admin") {
+    if (!isHeadAdminUser(env, userId)) {
+      await sendMessage(token, chatId, "⛔ این دستور فقط برای سر ادمین فعال است.", mainMenuMarkup(false));
+      return true;
+    }
+    await clearState(env, userId);
+    await renderAdminManagementMenu(env, chatId);
+    return true;
+  }
+
+  if (text === "/add_admin" || text.startsWith("/add_admin ")) {
+    if (!isHeadAdminUser(env, userId)) {
+      await sendMessage(token, chatId, "⛔ این دستور فقط برای سر ادمین فعال است.", mainMenuMarkup(false));
+      return true;
+    }
+    const arg = text.slice(10).trim();
+    if (!arg) {
+      const state: WizardState = {
+        flow: "admin",
+        step: "admin_id",
+        batchMode: false,
+        draft: {},
+        updatedAt: Date.now()
+      };
+      await promptForStep(env, chatId, userId, state);
+      return true;
+    }
+    const res = await addAdminUser(env, arg);
+    if (res.status === "invalid") {
+      await sendMessage(token, chatId, "❌ شناسه عددی نامعتبر است. نمونه:\n/add_admin 123456789");
+      return true;
+    }
+    const notice =
+      res.status === "exists"
+        ? `ℹ️ کاربر ${res.id} از قبل ادمین است.`
+        : `✅ کاربر ${res.id} به لیست ادمین‌ها اضافه شد.`;
+    await renderAdminManagementMenu(env, chatId, undefined, notice);
+    return true;
+  }
+
+  if (text === "/del_admin" || text.startsWith("/del_admin ")) {
+    if (!isHeadAdminUser(env, userId)) {
+      await sendMessage(token, chatId, "⛔ این دستور فقط برای سر ادمین فعال است.", mainMenuMarkup(false));
+      return true;
+    }
+    const arg = text.slice(10).trim();
+    if (!arg) {
+      await clearState(env, userId);
+      await renderAdminManagementMenu(env, chatId);
+      return true;
+    }
+    const res = await removeAdminUser(env, arg);
+    const notice = formatRemoveAdminNotice(res);
+    await renderAdminManagementMenu(env, chatId, undefined, notice);
+    return true;
+  }
+
   return false;
+}
+
+function formatRemoveAdminNotice(res: Awaited<ReturnType<typeof removeAdminUser>>): string {
+  switch (res.status) {
+    case "removed":
+      return `✅ ادمین ${res.id} با موفقیت حذف شد.`;
+    case "protected_head_admin":
+      return `⛔ کاربر ${res.id} سر ادمین است و قابل حذف از پنل نیست.`;
+    case "not_found":
+      return `⚠️ ادمینی با شناسه ${res.id} پیدا نشد.`;
+    case "invalid":
+      return "❌ شناسه عددی نامعتبر است.";
+  }
+}
+
+async function renderAdminManagementMenu(
+  env: Env,
+  chatId: number,
+  messageId?: number,
+  noticeLine?: string
+): Promise<void> {
+  const token = env.TELEGRAM_BOT_TOKEN;
+  const admins = await getAdminList(env);
+  const headIds = new Set(getHeadAdminIds(env));
+
+  const lines: string[] = [];
+  if (noticeLine) {
+    lines.push(noticeLine, "");
+  }
+  lines.push(`👥 مدیریت ادمین‌های ربات (${toPersianDigits(admins.length)} نفر):`);
+
+  if (admins.length === 0) {
+    lines.push("هیچ ادمینی ثبت نشده است.");
+  } else {
+    admins.forEach((id, idx) => {
+      const roleTag = headIds.has(id) ? " 👑 (سر ادمین)" : "";
+      lines.push(`${toPersianDigits(idx + 1)}. ${id}${roleTag}`);
+    });
+  }
+
+  lines.push(
+    "",
+    "برای افزودن یا حذف ادمین از دکمه‌های زیر استفاده کنید (سر ادمین از پنل قابل حذف نیست)."
+  );
+
+  const keyboard: InlineKeyboardButton[][] = [[{ text: "➕ افزودن ادمین", callback_data: "admin_add" }]];
+
+  const removableButtons: InlineKeyboardButton[] = admins
+    .filter((id) => !headIds.has(id))
+    .map((id) => ({
+      text: `🗑 حذف ${id}`,
+      callback_data: `admin_del_ask:${id}`
+    }));
+
+  keyboard.push(...chunkButtons(removableButtons, 2));
+  keyboard.push([{ text: "🔙 بازگشت به منو", callback_data: "menu" }]);
+
+  const text = lines.join("\n");
+  const markup: InlineKeyboardMarkup = { inline_keyboard: keyboard };
+  if (messageId) {
+    await editMessageText(token, chatId, messageId, text, markup);
+  } else {
+    await sendMessage(token, chatId, text, markup);
+  }
 }
 
 async function commitActiveBatch(
@@ -1795,7 +1995,7 @@ async function commitActiveBatch(
     if (messageId) {
       await editMessageText(token, chatId, messageId, msg, batchPanelMarkup(0));
     } else {
-      await sendMessage(token, chatId, msg, mainMenuMarkup());
+      await sendMessage(token, chatId, msg, mainMenuMarkup(isHeadAdminUser(env, userId)));
     }
     return;
   }
@@ -1829,7 +2029,7 @@ async function commitActiveBatch(
     "⏳ تغییرات تا حدود ۳۰ تا ۶۰ ثانیه روی سایت گیت‌هاب پیجز قابل مشاهده خواهد بود."
   ].join("\n");
 
-  await sendMessage(token, chatId, msg, mainMenuMarkup());
+  await sendMessage(token, chatId, msg, mainMenuMarkup(isHeadAdminUser(env, userId)));
 }
 
 async function handleCallbackQuery(env: Env, update: TelegramUpdate): Promise<void> {
@@ -1842,11 +2042,12 @@ async function handleCallbackQuery(env: Env, update: TelegramUpdate): Promise<vo
   const messageId = cq.message.message_id;
   const data = cq.data || "";
 
-  if (!isAdminUser(env, userId)) {
+  if (!(await isAdminUser(env, userId))) {
     await answerCallbackQuery(token, cq.id, "⛔ دسترسی غیرمجاز");
     return;
   }
 
+  const isHead = isHeadAdminUser(env, userId);
   await answerCallbackQuery(token, cq.id);
 
   if (data === "menu") {
@@ -1856,7 +2057,7 @@ async function handleCallbackQuery(env: Env, update: TelegramUpdate): Promise<vo
       chatId,
       messageId,
       "🎓 پنل مدیریت سامانه دانشگاه\nیکی از گزینه‌های زیر را انتخاب کنید:",
-      mainMenuMarkup()
+      mainMenuMarkup(isHead)
     );
     return;
   }
@@ -1878,19 +2079,88 @@ async function handleCallbackQuery(env: Env, update: TelegramUpdate): Promise<vo
       );
       return;
     }
-    await sendMessage(token, chatId, "❌ عملیات لغو شد.", mainMenuMarkup());
+    await sendMessage(token, chatId, "❌ عملیات لغو شد.", mainMenuMarkup(isHead));
     return;
   }
 
   if (data === "help") {
-    await sendMessage(token, chatId, formatHelpText(), mainMenuMarkup());
+    await sendMessage(token, chatId, formatHelpText(isHead), mainMenuMarkup(isHead));
     return;
   }
 
   if (data === "list:all") {
     const { data: siteData } = await getSiteData(env);
-    await sendMessage(token, chatId, formatSummaryList(siteData), mainMenuMarkup());
+    await sendMessage(token, chatId, formatSummaryList(siteData), mainMenuMarkup(isHead));
     return;
+  }
+
+  if (data.startsWith("admin_")) {
+    if (!isHead) {
+      await editMessageText(
+        token,
+        chatId,
+        messageId,
+        "⛔ این بخش فقط برای سر ادمین فعال است.",
+        mainMenuMarkup(false)
+      );
+      return;
+    }
+
+    if (data === "admin_menu") {
+      await clearState(env, userId);
+      await renderAdminManagementMenu(env, chatId, messageId);
+      return;
+    }
+
+    if (data === "admin_add") {
+      const state: WizardState = {
+        flow: "admin",
+        step: "admin_id",
+        batchMode: false,
+        draft: {},
+        updatedAt: Date.now()
+      };
+      await promptForStep(env, chatId, userId, state);
+      return;
+    }
+
+    if (data.startsWith("admin_del_ask:")) {
+      const targetId = normalizeTelegramUserId(data.slice(14));
+      if (!targetId) {
+        await renderAdminManagementMenu(env, chatId, messageId, "❌ شناسه عددی نامعتبر است.");
+        return;
+      }
+      if (getHeadAdminIds(env).includes(targetId)) {
+        await renderAdminManagementMenu(
+          env,
+          chatId,
+          messageId,
+          `⛔ کاربر ${targetId} سر ادمین است و قابل حذف از پنل نیست.`
+        );
+        return;
+      }
+      await editMessageText(
+        token,
+        chatId,
+        messageId,
+        `⚠️ آیا از حذف ادمین ${targetId} مطمئن هستید؟`,
+        {
+          inline_keyboard: [
+            [
+              { text: "✅ بله، حذف شود", callback_data: `admin_del_yes:${targetId}` },
+              { text: "❌ خیر", callback_data: "admin_menu" }
+            ]
+          ]
+        }
+      );
+      return;
+    }
+
+    if (data.startsWith("admin_del_yes:")) {
+      const res = await removeAdminUser(env, data.slice(14));
+      await renderAdminManagementMenu(env, chatId, messageId, formatRemoveAdminNotice(res));
+      return;
+    }
   }
 
   if (data === "batch:open" || data === "batch_view") {
@@ -1946,7 +2216,7 @@ async function handleCallbackQuery(env: Env, update: TelegramUpdate): Promise<vo
       chatId,
       messageId,
       "🗑 صف افزودن دسته‌ای لغو و پاک شد.",
-      mainMenuMarkup()
+      mainMenuMarkup(isHead)
     );
     return;
   }
@@ -2033,7 +2303,7 @@ async function handleCallbackQuery(env: Env, update: TelegramUpdate): Promise<vo
       res.deleted
         ? `✅ با موفقیت حذف شد:\n${res.summary}\n\n⏳ تغییرات تا ۶۰ ثانیه روی سایت اعمال می‌شود.`
         : "❌ مورد پیدا نشد یا قبلاً حذف شده است.",
-      mainMenuMarkup()
+      mainMenuMarkup(isHead)
     );
     return;
   }
@@ -2042,7 +2312,7 @@ async function handleCallbackQuery(env: Env, update: TelegramUpdate): Promise<vo
     const flow = data.slice(4) as FlowType;
     const state: WizardState = {
       flow,
-      step: flow === "announcement" ? "announcement_text" : "course",
+      step: flow === "announcement" ? "announcement_text" : flow === "admin" ? "admin_id" : "course",
       batchMode: false,
       draft: {},
       updatedAt: Date.now()
@@ -2057,7 +2327,7 @@ async function handleCallbackQuery(env: Env, update: TelegramUpdate): Promise<vo
       token,
       chatId,
       "⚠️ نشست قبلی منقضی شده است. لطفاً دوباره از منو شروع کنید:",
-      mainMenuMarkup()
+      mainMenuMarkup(isHead)
     );
     return;
   }
@@ -2125,7 +2395,7 @@ export async function processTelegramUpdate(
   const userId = message.from?.id;
   const token = env.TELEGRAM_BOT_TOKEN;
 
-  if (!isAdminUser(env, userId) || !userId) {
+  if (!userId || !(await isAdminUser(env, userId))) {
     await sendMessage(
       token,
       chatId,
@@ -2134,6 +2404,7 @@ export async function processTelegramUpdate(
     return;
   }
 
+  const isHead = isHeadAdminUser(env, userId);
   const text = (message.text || "").trim();
 
   try {
@@ -2143,7 +2414,7 @@ export async function processTelegramUpdate(
         token,
         chatId,
         "🎓 سلام! به پنل مدیریت سامانه دانشگاه خوش آمدید.\nیکی از گزینه‌های زیر را انتخاب کنید:",
-        mainMenuMarkup()
+        mainMenuMarkup(isHead)
       );
       return;
     }
@@ -2160,7 +2431,7 @@ export async function processTelegramUpdate(
         );
         return;
       }
-      await sendMessage(token, chatId, "❌ عملیات لغو شد.", mainMenuMarkup());
+      await sendMessage(token, chatId, "❌ عملیات لغو شد.", mainMenuMarkup(isHead));
       return;
     }
 
@@ -2189,20 +2460,20 @@ export async function processTelegramUpdate(
     }
 
     if (text === "/help") {
-      await sendMessage(token, chatId, formatHelpText(), mainMenuMarkup());
+      await sendMessage(token, chatId, formatHelpText(isHead), mainMenuMarkup(isHead));
       return;
     }
 
     if (text === "/list") {
       const { data } = await getSiteData(env);
-      await sendMessage(token, chatId, formatSummaryList(data), mainMenuMarkup());
+      await sendMessage(token, chatId, formatSummaryList(data), mainMenuMarkup(isHead));
       return;
     }
 
     if (text === "/pin") {
       const { data } = await getSiteData(env);
       if (data.announcements.length === 0) {
-        await sendMessage(token, chatId, "📢 هنوز هیچ اعلانی ثبت نشده است.", mainMenuMarkup());
+        await sendMessage(token, chatId, "📢 هنوز هیچ اعلانی ثبت نشده است.", mainMenuMarkup(isHead));
         return;
       }
       const rows: InlineKeyboardButton[][] = data.announcements.slice(0, 6).map((a) => [
@@ -2230,7 +2501,7 @@ export async function processTelegramUpdate(
         res.removedCount > 0
           ? `🧹 ${toPersianDigits(res.removedCount)} کلاس جبرانی برگزارشده پاکسازی شد (${toPersianDigits(res.remainingCount)} مورد پیش‌رو/امروز باقی ماند).\n\n⏳ تغییرات تا ۶۰ ثانیه روی سایت اعمال می‌شود.`
           : "✅ هیچ کلاس جبرانی برگزارشده‌ای برای پاکسازی وجود نداشت.",
-        mainMenuMarkup()
+        mainMenuMarkup(isHead)
       );
       return;
     }
@@ -2252,7 +2523,7 @@ export async function processTelegramUpdate(
         token,
         chatId,
         "برای شروع یکی از گزینه‌های زیر را انتخاب کنید:",
-        mainMenuMarkup()
+        mainMenuMarkup(isHead)
       );
       return;
     }
