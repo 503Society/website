@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T20:30:55.981Z",
+  "updatedAt": "2027-01-01T21:47:25.088Z",
   "notes": [
     {
       "id": "n_19cbe65e0913",
@@ -343,7 +343,19 @@
       "createdAt": "2026-12-16T07:40:12.581Z"
     }
   ],
-  "makeups": [],
+  "makeups": [
+    {
+      "id": "m_371109cdfb27",
+      "course": "فیزیک 1",
+      "title": "جبرانی فیزیک یک",
+      "date": "1405/10/12",
+      "weekday": "شنبه",
+      "startTime": "18:30",
+      "endTime": "21:30",
+      "instructor": "انیسه مبارک آبادی",
+      "createdAt": "2027-01-01T21:47:24.283Z"
+    }
+  ],
   "announcements": [
     {
       "id": "a_ce287936192a",
